@@ -6,6 +6,7 @@ This repository contains my projects related to Data Science.
 - [Projects](#projects)
   - [Video Game Market Dataset Preprocessing](#video-game-market-dataset-preprocessing)
   - [Moscow Food-Service Market EDA](#moscow-food-service-market-eda)
+  - [Yandex Afisha User Loyalty Analysis](#yandex-afisha-user-loyalty-analysis)
 - [Getting Started](#getting-started)
 - [Repository Structure](#repository-structure)
 - [How to Navigate](#how-to-navigate)
@@ -20,6 +21,7 @@ This repository contains my projects related to Data Science.
 |---|---|---|---|
 | Video Game Market Dataset Preprocessing | [`notebooks/videogames_market_preprocessing.ipynb`](notebooks/videogames_market_preprocessing.ipynb) | Data cleaning, preprocessing and categorization | pandas, numpy |
 | Moscow Food-Service Market EDA | [`notebooks/moscow_food_service_market_eda.ipynb`](notebooks/moscow_food_service_market_eda.ipynb) | Exploratory data analysis, visualization and business recommendations | pandas, numpy, matplotlib, seaborn, phik |
+| Yandex Afisha User Loyalty Analysis | [`notebooks/analysis_loyalty_users_Yandex_Afisha.ipynb`](notebooks/analysis_loyalty_users_Yandex_Afisha.ipynb) | Repeat purchase behavior, user segmentation and retention recommendations | PostgreSQL, pandas, SQLAlchemy, scipy, phik |
 
 ### Video Game Market Dataset Preprocessing
 
@@ -83,6 +85,19 @@ district and price level for a new venue.
 - Recommendations: a restaurant or bar in the upper price segment, with the Western or
   North-West district as a less saturated alternative to the centre, and 60–90 seats.
 
+### Yandex Afisha User Loyalty Analysis
+
+Exploratory analysis of repeat ticket orders on Yandex Afisha from June to October 2024.
+I used SQL to extract 290,611 orders, standardised revenue in rubles, built one profile
+per user, and compared repeat-order rates across first-purchase and order-behaviour segments.
+
+The final sample contained 21,622 users, and 61.3% placed at least two orders.
+Mobile accounted for 82.8% of first orders, with a repeat-order rate of 60.8%
+compared with 63.8% on desktop.
+
+The notebook includes saved aggregate results. To rerun the analysis, supply an
+authorised PostgreSQL connection or CSV export as described in the notebook.
+
 ## Getting Started
 
 ```bash
@@ -130,6 +145,7 @@ in `notebooks/requirements.txt`.
 |---|---|
 | `videogames_market_preprocessing.ipynb` | Preprocessing and categorization of the video game market data |
 | `moscow_food_service_market_eda.ipynb` | Exploratory analysis of the Moscow food-service market with recommendations |
+| `analysis_loyalty_users_Yandex_Afisha.ipynb` | Analysis of repeat ticket orders on Yandex Afisha |
 
 ## Scripts
 Keep reusable scripts and utilities in `scripts/`.

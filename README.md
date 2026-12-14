@@ -1,157 +1,62 @@
-# My Data Science Projects
+# Nurassyl Molshin · Data science portfolio
 
-This repository contains my projects related to Data Science.
+I use Python and SQL to study customer behaviour, compare markets and build predictive models. These four case studies are based on Yandex Practicum projects. Each notebook includes the analysis, saved outputs and a discussion of what the data supports.
 
-## Table of Contents
-- [Projects](#projects)
-  - [Video Game Market Dataset Preprocessing](#video-game-market-dataset-preprocessing)
-  - [Moscow Food-Service Market EDA](#moscow-food-service-market-eda)
-  - [Yandex Afisha User Loyalty Analysis](#yandex-afisha-user-loyalty-analysis)
-- [Getting Started](#getting-started)
-- [Repository Structure](#repository-structure)
-- [How to Navigate](#how-to-navigate)
-- [Datasets](#datasets)
-- [Notebooks](#notebooks)
-- [Scripts](#scripts)
-- [Reports](#reports)
+| Project | Question | Methods |
+| --- | --- | --- |
+| [Green sea turtle mass](notebooks/sea_turtle_mass_prediction_model.ipynb) | How accurately can body measurements estimate mass? | Linear regression, regularisation, holdout evaluation |
+| [Yandex Afisha](notebooks/analysis_loyalty_users_Yandex_Afisha.ipynb) | Which customers place a second ticket order? | PostgreSQL, window functions, segmentation, statistical tests |
+| [Moscow food service](notebooks/moscow_food_service_market_eda.ipynb) | Which districts merit a closer look for a new venue? | Data joins, missing-data analysis, visualisation, Phi-K |
+| [Video game releases](notebooks/videogames_market_preprocessing.ipynb) | Which platforms had the most releases in 2000–2013? | pandas, data cleaning, imputation, feature engineering |
 
-## Projects
+## Estimating green sea turtle mass
 
-| Project | Notebook | Topic | Stack |
-|---|---|---|---|
-| Video Game Market Dataset Preprocessing | [`notebooks/videogames_market_preprocessing.ipynb`](notebooks/videogames_market_preprocessing.ipynb) | Data cleaning, preprocessing and categorization | pandas, numpy |
-| Moscow Food-Service Market EDA | [`notebooks/moscow_food_service_market_eda.ipynb`](notebooks/moscow_food_service_market_eda.ipynb) | Exploratory data analysis, visualization and business recommendations | pandas, numpy, matplotlib, seaborn, phik |
-| Yandex Afisha User Loyalty Analysis | [`notebooks/analysis_loyalty_users_Yandex_Afisha.ipynb`](notebooks/analysis_loyalty_users_Yandex_Afisha.ipynb) | Repeat purchase behavior, user segmentation and retention recommendations | PostgreSQL, pandas, SQLAlchemy, scipy, phik |
+A rehabilitation centre wants to monitor turtles without lifting them onto a scale. I used 13 body measurements and growth indicators to estimate mass. The project required a linear model that could run as a simple formula.
 
-### Video Game Market Dataset Preprocessing
+I corrected tenfold measurement errors in eight records and split 2,483 observations into training, validation and test sets. I fitted imputation and scaling on the training set and compared 13 model configurations against a median baseline. Standardised SGD with Huber loss reduced validation MAE from 28.88 to 3.84 kg. Ridge finished within 0.02 kg.
 
-Preparing a cleaned slice of historical video game data (2000–2013) for an article on
-the development of the gaming industry in the early 21st century, with a focus on the
-RPG genre.
+| Held-out measure | Result | Project target |
+| --- | ---: | ---: |
+| MAE for turtles weighing 50–150 kg | **3.33 kg** | ≤ 5 kg |
+| R² across all 497 test cases | **0.9768** | ≥ 0.97 |
 
-**Data:** `datasets/new_games.csv` — 16,956 rows and 11 columns: title, platform, year
-of release, genre, regional sales (NA / EU / JP / other), critic score, user score and
-ESRB rating.
+![Predicted versus measured mass and prediction errors for 497 held-out observations](reports/turtle_mass_test.png)
 
-**What was done:**
-- Converted the column names to `snake_case`.
-- Converted `eu_sales`, `jp_sales` and `user_score` to numeric types, turning the string
-  values `unknown` and `tbd` into missing values.
-- Removed rows without a title, genre or release year, and converted `year_of_release`
-  to an integer type.
-- Filled missing regional sales with the average for the corresponding platform and
-  release year; replaced a missing ESRB rating with the `UNKNOWN` indicator; left missing
-  scores unfilled so as not to create artificial data.
-- Normalized the text values by letter case, which removed implicit duplicates in the
-  genre names, and dropped 235 explicit duplicates.
-- Filtered the data to 2000–2013 and added the `user_score_category` and
-  `critic_score_category` fields (high / medium / low score).
+The model tends to underestimate heavier turtles. In the target group, 91 of 447 predictions missed by more than 5 kg despite meeting the average error target. I recommend paired measurements during a pilot to quantify these larger errors before field use. [Read the modelling decisions and prediction function](notebooks/sea_turtle_mass_prediction_model.ipynb)
 
-**Key results:**
-- 512 rows removed during preprocessing (3.02% of the original data), leaving 16,444 rows.
-- The final 2000–2013 slice (`df_actual`) contains 12,781 records.
-- Top 7 platforms by number of games released: PS2 (2,127), DS (2,120), Wii (1,275),
-  PSP (1,180), X360 (1,121), PS3 (1,087), GBA (811).
+## Analytics projects
 
-### Moscow Food-Service Market EDA
+### Repeat ticket purchases
 
-Exploratory analysis of the Moscow food-service market to help investors choose a format,
-district and price level for a new venue.
+I joined four PostgreSQL tables and used a window function to track purchases over time. Just 216 high-volume accounts placed 51.1% of cleaned orders. After excluding them, **61.3% of 21,622 users** placed at least two orders during June–October 2024. The mobile segment had a lower repeat-order rate than desktop (60.8% versus 63.8%), making it a candidate for a follow-up experiment. [Explore the Afisha analysis](notebooks/analysis_loyalty_users_Yandex_Afisha.ipynb)
 
-**Data:** Yandex Maps and Yandex Business, summer 2022 (English versions of the datasets).
-- `datasets/rest_info_en.csv` — 8,406 venues: name, address, district, category, opening
-  hours, rating, chain flag and number of seats.
-- `datasets/rest_price_en.csv` — 4,058 rows of price data: price category, average bill
-  string, numeric average bill and cappuccino price. Linked to venues by `id`.
+### Venue pricing in Moscow
 
-**What was done:**
-- Merged the venue and price data with a left join on `id`; converted `seats` to `Int64`
-  and `chain` to `int8`.
-- Investigated missing values (mostly unfilled listings) and left them as they are, since
-  imputing or dropping them would distort the data or lose more than half of it.
-- Normalized names and addresses and removed 7 implicit duplicates (0.08%), leaving 8,399
-  venues; added an `is_24_7` flag for round-the-clock venues.
-- Explored categories, districts, chain share, seating (including outliers), ratings, the
-  top 15 chains and the average bill by district; measured rating correlations with `phik`.
+I joined venue listings to partial price records from summer 2022. Central and West both had a **median reported bill of RUB 1,000**. Only 3,148 of 8,399 venues had a numeric bill estimate, so I treated the district comparison as a starting point for location research. [Explore the market analysis](notebooks/moscow_food_service_market_eda.ipynb)
 
-**Key results:**
-- Cafes (28%), restaurants (24%) and coffee shops (17%) are the most common venues.
-- The Central district holds 27% of all venues and, together with the Western district, has
-  the highest median bill (1,000 ₽); the South-East is the cheapest (450 ₽).
-- 62% of venues are non-chain, but bakeries, pizzerias and coffee shops are more than half
-  chains. Shokoladnitsa (120 venues) is the largest chain.
-- Ratings are high and similar across categories (4.05–4.39); rating is only weakly related
-  to other features, most strongly to price category (phik 0.22).
-- Recommendations: a restaurant or bar in the upper price segment, with the Western or
-  North-West district as a less saturated alternative to the centre, and 60–90 seats.
+### Video game data quality
 
-### Yandex Afisha User Loyalty Analysis
+I standardised categories, resolved duplicates and documented where I imputed regional sales or preserved missing scores. The resulting 2000–2013 sample contains **12,781 platform releases**. PlayStation 2 led Nintendo DS by seven releases. [Explore the preprocessing workflow](notebooks/videogames_market_preprocessing.ipynb)
 
-Exploratory analysis of repeat ticket orders on Yandex Afisha from June to October 2024.
-I used SQL to extract 290,611 orders, standardised revenue in rubles, built one profile
-per user, and compared repeat-order rates across first-purchase and order-behaviour segments.
+## Run locally
 
-The final sample contained 21,622 users, and 61.3% placed at least two orders.
-Mobile accounted for 82.8% of first orders, with a repeat-order rate of 60.8%
-compared with 63.8% on desktop.
+GitHub displays the saved notebook results without installation. To reproduce the analysis, clone the repository and create a virtual environment from the project root.
 
-The notebook includes saved aggregate results. To rerun the analysis, supply an
-authorised PostgreSQL connection or CSV export as described in the notebook.
-
-## Getting Started
-
-```bash
+```sh
+git clone https://github.com/1adamata/My_Data_Science_Projects.git
+cd My_Data_Science_Projects
 python -m venv .venv
-.venv/Scripts/activate
-pip install -r notebooks/requirements.txt
-jupyter lab
 ```
 
-The notebooks read the data with paths relative to the `notebooks/` directory
-(for example `../datasets/new_games.csv`), so run them from that folder.
+Activate it with `.venv\Scripts\Activate.ps1` in Windows PowerShell or `source .venv/bin/activate` on macOS and Linux.
 
-## Repository Structure
-
-```text
-.
-├── projects/
-├── datasets/
-├── notebooks/
-├── scripts/
-└── reports/
+```sh
+python -m pip install -r notebooks/requirements.txt
+python -m jupyterlab
 ```
 
-## How to Navigate
-- Use `projects/` for complete project folders.
-- Keep raw or processed data in `datasets/`.
-- Put exploratory and analysis notebooks in `notebooks/`.
-- Store reusable Python/R scripts in `scripts/`.
-- Save final findings, summaries, and outputs in `reports/`.
+Open a notebook in [notebooks](notebooks/) and run the cells in order. The turtle, venue and game projects read files from [datasets](datasets/). I ran these notebooks with Python 3.14, pandas 3.0.5 and scikit-learn 1.9.1.
 
-## Datasets
-Store datasets used across projects in `datasets/`.
+The Afisha notebook includes saved aggregate results. Reproducing the analysis requires an authorised order export (`AFISHA_ORDERS_CSV`) or a PostgreSQL connection (`AFISHA_DATABASE_URL`) and network access to the exchange-rate file. The notebook includes the query and required columns.
 
-| File | Description |
-|---|---|
-| `new_games.csv` | Historical data on video game sales and scores, 16,956 rows |
-| `rest_info_en.csv` | Moscow food-service venues from Yandex Maps (2022), 8,406 rows |
-| `rest_price_en.csv` | Price data for Moscow food-service venues, 4,058 rows |
-
-## Notebooks
-Keep Jupyter notebooks and experiments in `notebooks/`. Shared dependencies are listed
-in `notebooks/requirements.txt`.
-
-| File | Description |
-|---|---|
-| `videogames_market_preprocessing.ipynb` | Preprocessing and categorization of the video game market data |
-| `moscow_food_service_market_eda.ipynb` | Exploratory analysis of the Moscow food-service market with recommendations |
-| `analysis_loyalty_users_Yandex_Afisha.ipynb` | Analysis of repeat ticket orders on Yandex Afisha |
-
-## Scripts
-Keep reusable scripts and utilities in `scripts/`.
-
-## Reports
-Keep final reports and result summaries in `reports/`.
-
-## License
-Released under the [MIT License](LICENSE).
+[MIT licence](LICENSE)

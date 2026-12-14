@@ -1,9 +1,11 @@
-pandas
+jupyterlab
+ipykernel
+pandas>=2.0
 numpy
 matplotlib
-scikit-learn
+scikit-learn>=1.2
 seaborn
 phik
 scipy
-sqlalchemy
+sqlalchemy>=2.0
 psycopg2-binary
